@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard - Geographical Purchase Behaviour</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>📈 Dataset Analysis Dashboard</h1>
+    <input type="file" id="fileInput" accept=".csv">
+    <button onclick="analyzeData()">Analyze Data</button>
+
+    <div id="dashboard" style="display:none;">
+      <h2>Analysis Results</h2>
+      <div id="summary"></div>
+      <canvas id="chart1"></canvas>
+      <canvas id="chart2"></canvas>
+      <canvas id="chart3"></canvas>
+      <canvas id="chart4"></canvas>
+      <canvas id="chart5"></canvas>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

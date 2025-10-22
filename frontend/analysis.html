@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Geographical Purchase Behaviour Analysis</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+      background: #f9f9f9;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .upload-box { margin: 20px; }
+
+    canvas {
+      margin: 15px auto;
+      width: 420px !important;
+      height: 300px !important;
+      display: block;
+    }
+
+    .tab {
+      margin: 10px;
+      cursor: pointer;
+      display: inline-block;
+      padding: 10px 20px;
+      background: #007bff;
+      color: white;
+      border-radius: 5px;
+    }
+
+    .tab:hover {
+      background: #0056b3;
+    }
+
+    #historyTable {
+      margin: auto;
+      border-collapse: collapse;
+      width: 80%;
+      display: none;
+      background: #fff;
+    }
+
+    #historyTable th, #historyTable td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      font-size: 13px;
+    }
+
+    #dashboard, #crossSellSection {
+      display: none;
+    }
+
+    .section-title {
+      margin-top: 40px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #444;
+    }
+
+    ul.recommend-list {
+      list-style-type: none;
+      padding: 0;
+    }
+
+    ul.recommend-list li {
+      background: #f1f1f1;
+      margin: 5px auto;
+      width: 300px;
+      padding: 10px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Geographical Purchase Behaviour Analysis & Cross-Selling</h1>
+
+<div class="upload-box">
+  <input type="file" id="fileInput">
+  <button onclick="generateDashboard()">Upload & Analyze</button>
+</div>
+
+<div>
+  <span class="tab" onclick="showDashboard()">Dashboard</span>
+  <span class="tab" onclick="showHistory()">History</span>
+</div>
+
+<div id="dashboard">
+  <h2>Dashboard (Sample Data)</h2>
+  <p>Total Records: <span id="records">123</span></p>
+  <p>Unique Products: <span id="products">25</span></p>
+  <p>Regions Covered: <span id="regions">North, South, East</span></p>
+
+  <canvas id="chart1"></canvas>
+  <canvas id="chart2"></canvas>
+  <canvas id="chart3"></canvas>
+  <canvas id="chart4"></canvas>
+  <canvas id="chart5"></canvas>
+
+  <div id="crossSellSection">
+    <p class="section-title">Cross-Selling Recommendations</p>
+    <ul class="recommend-list" id="recommendList">
+      <!-- Recommendations will appear here -->
+    </ul>
+  </div>
+</div>
+
+<div id="historyDiv">
+  <h2>History (Sample Data)</h2>
+  <table id="historyTable">
+    <thead>
+      <tr><th>#</th><th>File Name</th><th>Records</th><th>Products</th><th>Regions</th></tr>
+    </thead>
+    <tbody id="historyBody"></tbody>
+  </table>
+</div>
+
+<script>
+Chart.register(ChartDataLabels);
+
+function generateDashboard() {
+  const file = document.getElementById("fileInput").files[0];
+  if (!file) {
+    alert("Please select a file (demo only).");
+    return;
+  }
+
+  // Show dashboard
+  document.getElementById("dashboard").style.display = "block";
+  document.getElementById("historyTable").style.display = "none";
+
+  // Fake Data
+  const chartData = {
+    chart1: [12, 19, 7, 14],
+    chart2: [20, 10, 15, 5],
+    chart3: [5, 10, 8, 12],
+    chart4: [7, 14, 9, 11],
+    chart5: [10, 10, 10, 10]
+  };
+
+  const options = (titleText) => ({
+    plugins: {
+      title: {
+        display: true,
+        text: titleText,
+        font: { size: 18 },
+        color: '#333'
+      },
+      datalabels: {
+        color: '#000',
+        font: { weight: 'bold' },
+        formatter: (value, context) => {
+          const dataArr = context.chart.data.datasets[0].data;
+          const total = dataArr.reduce((a, b) => a + b, 0);
+          const percentage = ((value / total) * 100).toFixed(1) + '%';
+          return percentage;
+        }
+      },
+      legend: { position: 'bottom' }
+    },
+    responsive: true
+  });
+
+  new Chart(document.getElementById("chart1"), {
+    type: 'bar',
+    data: {
+      labels: ['North', 'South', 'East', 'West'],
+      datasets: [{ label: 'Sales', data: chartData.chart1, backgroundColor: '#007bff' }]
+    },
+    options: options('Regional Sales Distribution')
+  });
+
+  new Chart(document.getElementById("chart2"), {
+    type: 'pie',
+    data: {
+      labels: ['Electronics', 'Clothing', 'Groceries', 'Books'],
+      datasets: [{ data: chartData.chart2, backgroundColor: ['#ff5733', '#33ff57', '#3357ff', '#f3ff33'] }]
+    },
+    options: options('Category-wise Purchase Percentage')
+  });
+
+  new Chart(document.getElementById("chart3"), {
+    type: 'doughnut',
+    data: {
+      labels: ['Product A', 'Product B', 'Product C', 'Product D'],
+      datasets: [{ data: chartData.chart3, backgroundColor: ['#ffc107', '#28a745', '#dc3545', '#6f42c1'] }]
+    },
+    options: options('Top Selling Products')
+  });
+
+  new Chart(document.getElementById("chart4"), {
+    type: 'line',
+    data: {
+      labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+      datasets: [{ label: 'Sales Trend', data: chartData.chart4, borderColor: '#ff9800', fill: false }]
+    },
+    options: options('Weekly Sales Trend')
+  });
+
+  new Chart(document.getElementById("chart5"), {
+    type: 'radar',
+    data: {
+      labels: ['Variety', 'Revenue', 'Demand', 'Cross-sell', 'Repeat'],
+      datasets: [{ label: 'Market Strength', data: chartData.chart5, backgroundColor: 'rgba(0,123,255,0.3)' }]
+    },
+    options: options('Market Performance Analysis')
+  });
+
+  // Show Cross-Selling Section
+  document.getElementById("crossSellSection").style.display = "block";
+  const recommendList = document.getElementById("recommendList");
+  recommendList.innerHTML = `
+    <li>Customers who bought "Product A" also bought "Product B"</li>
+    <li>Customers in "South" region prefer "Clothing" and "Books"</li>
+    <li>Cross-sell "Electronics" with "Accessories"</li>
+  `;
+}
+
+function showDashboard() {
+  document.getElementById("dashboard").style.display = "block";
+  document.getElementById("historyTable").style.display = "none";
+}
+
+function showHistory() {
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("historyTable").style.display = "table";
+
+  const tbody = document.getElementById("historyBody");
+  tbody.innerHTML = "";
+  for (let i = 1; i <= 5; i++) {
+    tbody.innerHTML += `<tr>
+      <td>${i}</td>
+      <td>dataset${i}.csv</td>
+      <td>${Math.floor(Math.random() * 500) + 50}</td>
+      <td>${Math.floor(Math.random() * 50) + 5}</td>
+      <td>${["North", "South", "East", "West"][Math.floor(Math.random() * 4)]}</td>
+    </tr>`;
+  }
+}
+</script>
+
+</body>
+</html>

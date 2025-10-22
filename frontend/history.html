@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Analysis History</title>
+</head>
+<body>
+  <h2>🕓 Past Analyses</h2>
+  <table border="1">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Records</th>
+        <th>Products</th>
+        <th>Regions</th>
+      </tr>
+    </thead>
+    <tbody id="history"></tbody>
+  </table>
+
+  <script>
+    fetch("http://localhost:5000/api/getHistory")
+      .then(res => res.json())
+      .then(data => {
+        const tbody = document.getElementById("history");
+        data.forEach(row => {
+          tbody.innerHTML += `<tr>
+            <td>${row.date}</td>
+            <td>${row.records}</td>
+            <td>${row.products}</td>
+            <td>${row.regions.join(", ")}</td>
+          </tr>`;
+        });
+      });
+  </script>
+</body>
+</html>
